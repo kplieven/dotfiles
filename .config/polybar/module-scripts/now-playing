@@ -1,8 +1,10 @@
 #!/usr/bin/python3
 import dbus
+import re
 import signal
+import sys
 import time
-from unicodedata import east_asian_width
+from unicodedata import combining, east_asian_width
 
 # Config options
 
@@ -14,6 +16,9 @@ font_index = 1
 
 # (float) : Update speed of the text in seconds.
 update_delay = 0.3
+
+# (str) : Underline colour for the remaining portion of the track.
+remaining_underline_color = "#4e505c"
 
 # (list) : list of chars containing previous, play, pause, next glyphs for media controls in respective order
 control_chars = ['','','','']
@@ -48,6 +53,7 @@ display_text = ""
 display_prefix = ""
 display_suffix = ""
 last_player_name = None
+playback_progress = None
 
 session_bus = dbus.SessionBus()
 
@@ -77,6 +83,55 @@ def get_metadata(player):
     except Exception as e:
         pass
     return metadata
+
+def get_progress(player, metadata):
+    length = metadata.get("mpris:length", 0)
+    if length <= 0:
+        return None
+    try:
+        position = player.Get(
+            'org.mpris.MediaPlayer2.Player', 'Position',
+            dbus_interface='org.freedesktop.DBus.Properties'
+        )
+    except dbus.DBusException as error:
+        if error.get_dbus_name() not in (
+            'org.freedesktop.DBus.Error.UnknownProperty',
+            'org.freedesktop.DBus.Error.UnknownMethod',
+            'org.freedesktop.DBus.Error.NotSupported',
+            'org.mpris.MediaPlayer2.Player.Error.NotSupported',
+        ):
+            print("now-playing: cannot read track position: %s" % error, file=sys.stderr)
+        return None
+    return max(0.0, min(1.0, position / length))
+
+def underline_progress(text, progress):
+    if progress is None:
+        return "%{+u}" + text + "%{-u}"
+
+    # Keep formatting and click actions intact while counting visible columns.
+    units = []
+    for part in re.split(r'(%\{[^}]*\})', text):
+        if part.startswith("%{"):
+            units.append((part, 0))
+        else:
+            for char in part:
+                width = 0 if combining(char) else 2 if east_asian_width(char) in ('W', 'F') else 1
+                units.append((char, width))
+
+    remaining = int(sum(width for _, width in units) * progress)
+    underlined = remaining > 0
+    remaining_color_tag = "%{u" + remaining_underline_color + "}"
+    output = ["%{+u}"]
+    if not underlined:
+        output.append(remaining_color_tag)
+    for part, width in units:
+        if underlined and width > remaining:
+            output.append(remaining_color_tag)
+            underlined = False
+        output.append(part)
+        remaining -= width
+    output.append("%{-u}%{u-}")
+    return "".join(output)
 
 def update_prefix_suffix(player_name="", status=""):
     global display_prefix, display_suffix, status_paused
@@ -129,6 +184,8 @@ def handle_event(*args):
 
 def update_message():
     global players, current_player,player_names, message, display_text, message_display_len, display_suffix, last_player_name
+    global playback_progress
+    playback_progress = None
     if len(players) == 0:
         tmp_message = "No player available"
         update_prefix_suffix()
@@ -146,6 +203,7 @@ def update_message():
         name = get_name_by_index(current_player)
         status = get_status(players[current_player])
         metadata_obj = get_metadata(players[current_player])
+        playback_progress = get_progress(players[current_player], metadata_obj)
         metadata_string_list = []
         for field in metadata_fields:
             result = metadata_obj.get(field)
@@ -209,14 +267,15 @@ def print_text():
         return
     scroll()
     player_flag = ("-p " + last_player_name) if last_player_name else ""
-    print(
+    text = (
         display_prefix +
         "%%{A1:playerctl %s play-pause:}%%{T%d}%s%%{T-}%%{A}" % (
             player_flag,
             font_index,
             make_visual_len(display_text, message_display_len)
-        ) + display_suffix, flush=True
+        ) + display_suffix
     )
+    print(underline_progress(text, playback_progress), flush=True)
 
 def main():
     global current_player, players
