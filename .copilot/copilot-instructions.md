@@ -1,5 +1,10 @@
 # Global Copilot Instructions
 
+## Simple Requests
+
+- For a straightforward, unambiguous request for a command or a simple answer, provide only the requested command or answer, with no explanation or extra context. The user will ask if they need more information.
+- If ambiguity or an important caveat prevents a reliable direct answer, ask a concise clarifying question or include only the necessary caveat.
+
 ## Custom Commands
 
 ### /jira-ticket-tracking — Knowledge Base Ticket Tracking
@@ -51,4 +56,8 @@ Ask once per task and stick with my answer (it covers only the builds/intensive 
 
 ## Session Handoffs
 
-- **Handoffs:** when I ask to checkpoint, stop, or continue in a fresh session, write `HANDOFF.md` at the root of the main checkout (not a worktree, not the session-state folder) and add it to `.git/info/exclude`. Include: branch/worktree, done, in progress, next step, and every decision or preference from the conversation that isn't in the repo. Do not commit WIP. When I say "continue" in a new session, read `HANDOFF.md` first.
+- **Handoffs:** when I ask to checkpoint, stop, or continue in a fresh session, write `HANDOFF.md` at the root of the main checkout (not a worktree, not the session-state folder) and add it to `.git/info/exclude`. Include: branch/worktree, done, in progress, next step, and every decision or preference from the conversation that isn't in the repo. Do not commit WIP. When I say "continue" in a new session, read `HANDOFF.md` first. Once the resumed work is complete, ask me whether I want `HANDOFF.md` removed; remove it only if I confirm.
+
+## Plan Execution
+
+- After presenting a plan, continue implementation in Interactive mode. Never switch to Autopilot unless I explicitly request it.
