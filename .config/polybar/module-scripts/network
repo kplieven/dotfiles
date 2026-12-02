@@ -24,6 +24,7 @@ first_connected_ethernet_iface() {
         iface="${path##*/}"
         [[ "$iface" == "lo" ]] && continue
         is_wireless_iface "$iface" && continue
+        [[ -e "/sys/class/net/${iface}/device" ]] || continue
         is_iface_connected "$iface" || continue
         echo "$iface"
         return 0
