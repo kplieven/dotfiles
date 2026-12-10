@@ -1,0 +1,31 @@
+{
+  "lspServers": {
+    "cpp": {
+      "command": "/home/karlie/.local/share/nvim/mason/packages/clangd/clangd_22.1.6/bin/clangd",
+      "args": ["--background-index"],
+      "fileExtensions": {
+        ".c": "c",
+        ".h": "c",
+        ".cpp": "cpp",
+        ".cxx": "cpp",
+        ".cc": "cpp",
+        ".hpp": "cpp",
+        ".hxx": "cpp"
+      }
+    },
+    "rust": {
+      "command": "rust-analyzer",
+      "args": [],
+      "fileExtensions": {
+        ".rs": "rust"
+      }
+    },
+    "lua": {
+      "command": "/home/karlie/.local/share/nvim/mason/packages/lua-language-server/libexec/bin/lua-language-server",
+      "args": [],
+      "fileExtensions": {
+        ".lua": "lua"
+      }
+    }
+  }
+}
