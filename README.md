@@ -27,15 +27,15 @@ The menu comes pre-selected: on a first run from the dependencies detected on th
 | Package | Contents |
 | --- | --- |
 | `shell` | `.zshrc`, `.zsh/`, starship |
-| `nvim` | `.config/nvim/`, `.config/mermaid/` |
+| `nvim` | `.config/nvim/`, `.config/mermaid/`, `nvim.desktop` |
 | `git` | `.gitconfig`, `.gitconfig-barco`, lazygit |
-| `terminal` | kitty |
-| `desktop-x11` | i3, polybar, dunst, rofi, picom, betterlockscreen, wallpapers |
-| `desktop-wayland` | sway, waybar, kanshi |
+| `terminal` | kitty, default terminal config (`xdg-terminals.list`, `environment.d`, `kdeglobals`) |
+| `desktop-x11` | i3, polybar, dunst, picom, betterlockscreen |
+| `desktop-wayland` | hyprland, waybar, swaync, wlogout, dunst X11-only override |
 | `copilot` | `.copilot/` |
 | `agents` | `.agents/`, `.github/` |
 
-`README.md` and `scripts/` are always checked out. GTK settings follow whichever desktop package is selected.
+`README.md` and `scripts/` are always checked out. GTK settings, Rofi (`midnight-glass` theme), and wallpapers follow whichever desktop package is selected. The `desktop-wayland` dependency installer targets Ubuntu 26.04+ (where `hyprland` is packaged in apt).
 
 Change the selection at any time:
 

@@ -5,10 +5,12 @@ script_dir="$(readlink -f -- "$(dirname -- "${BASH_SOURCE[0]}")/..")"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 mkdir -p "$tmp_dir/home/.zsh" \
+    "$tmp_dir/home/.local/share/applications" \
     "$tmp_dir/home/.local/share/fonts/JetBrainsMonoNerdFont" \
     "$tmp_dir/home/.local/share/fonts/0xProtoNerdFont" \
     "$tmp_dir/home/.local/share/fonts/NerdFontsSymbolsOnly"
 touch "$tmp_dir/home/.zsh/antigen.zsh" \
+    "$tmp_dir/home/.local/share/applications/kitty.desktop" \
     "$tmp_dir/home/.local/share/fonts/0xProtoNerdFont/0xProtoNerdFont-Regular.ttf" \
     "$tmp_dir/home/.local/share/fonts/NerdFontsSymbolsOnly/Symbols.ttf"
 
@@ -198,7 +200,7 @@ run_case() {
             [[ "$first_shell" == *"[x]"* && "$first_shell" == *"(11/12)"* ]] \
                 || { fail_case "all tools with account bash did not preselect an incomplete shell"; return 1; }
         fi
-        for desktop in 'Desktop (X11)' 'Desktop (Sway)'; do
+        for desktop in 'Desktop (X11)' 'Desktop (Hyprland)'; do
             [[ "$(grep -F "$desktop" "$output" | grep -E '^[[:space:]>]*[0-9]+\)' | tail -n 1)" == *"[ ]"* ]] \
                 || { fail_case "$desktop was not disabled in the menu"; return 1; }
         done

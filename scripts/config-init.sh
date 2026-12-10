@@ -59,23 +59,23 @@ config() {
 # ---------------------------------------------------------------------------
 PACKAGES=(shell nvim git terminal desktop-x11 desktop-wayland copilot agents)
 LABELS=(
-    "Shell          — .zshrc, .zsh/, starship"
-    "Neovim         — .config/nvim/, .config/mermaid/"
-    "Git            — .gitconfig, .gitconfig-barco, lazygit"
-    "Terminal       — kitty"
-    "Desktop (X11)  — i3, polybar, dunst, rofi, picom, betterlockscreen, wallpapers"
-    "Desktop (Sway) — sway, waybar, kanshi"
-    "Copilot        — .copilot/ (settings, skills, statusline extension)"
-    "Agents         — .agents/, .github/"
+    "Shell              — .zshrc, .zsh/, starship"
+    "Neovim             — .config/nvim/, .config/mermaid/, nvim.desktop"
+    "Git                — .gitconfig, .gitconfig-barco, lazygit"
+    "Terminal           — kitty, default terminal (xdg/kde/environment.d)"
+    "Desktop (X11)      — i3, polybar, dunst, picom, betterlockscreen"
+    "Desktop (Hyprland) — hyprland, waybar, swaync, wlogout, dunst override"
+    "Copilot            — .copilot/ (settings, skills, statusline extension)"
+    "Agents             — .agents/, .github/"
 )
 
 declare -A PATTERNS=(
     [shell]="/.zshrc /.zsh/ /.config/starship.toml"
-    [nvim]="/.config/nvim/ /.config/mermaid/"
+    [nvim]="/.config/nvim/ /.config/mermaid/ /.local/share/applications/nvim.desktop"
     [git]="/.gitconfig /.gitconfig-barco /.config/lazygit/"
-    [terminal]="/.config/kitty/"
-    [desktop-x11]="/.config/i3/ /.config/polybar/ /.config/dunst/ /.config/rofi/ /.config/picom.conf /.config/betterlockscreen/ /.xsessionrc /Pictures/wallpapers/"
-    [desktop-wayland]="/.config/sway/ /.config/waybar/ /.config/kanshi/"
+    [terminal]="/.config/kitty/ /.config/xdg-terminals.list /.config/GNOME-xdg-terminals.list /.config/ubuntu-xdg-terminals.list /.config/environment.d/999-defaults.conf /.config/kdeglobals"
+    [desktop-x11]="/.config/i3/ /.config/polybar/ /.config/dunst/ /.config/picom.conf /.config/betterlockscreen/ /.xsessionrc"
+    [desktop-wayland]="/.config/hypr/ /.config/waybar/ /.config/swaync/ /.config/wlogout/ /.config/systemd/user/dunst.service.d/x11-only.conf"
     [copilot]="/.copilot/"
     [agents]="/.agents/ /.github/"
 )
@@ -88,7 +88,7 @@ declare -A DETECT=(
     [git]="lazygit"
     [terminal]="kitty"
     [desktop-x11]="i3"
-    [desktop-wayland]="sway"
+    [desktop-wayland]="hyprland"
     [copilot]=""
     [agents]=""
 )
@@ -96,8 +96,15 @@ declare -A DETECT=(
 # Always checked out — scripts/ carries this script and dependencies.sh.
 BASE_PATTERNS=(/README.md /scripts/)
 
-# GTK theming is shared by both desktops; it follows whichever is selected.
-GTK_PATTERNS=(/.config/gtk-3.0/ /.config/gtk-4.0/)
+# Shared across desktop-x11 and desktop-wayland; checked out whenever any
+# desktop-* package is selected.
+DESKTOP_SHARED_PATTERNS=(
+    /.config/gtk-3.0/
+    /.config/gtk-4.0/
+    /.config/rofi/
+    /.local/share/rofi/themes/midnight-glass.rasi
+    /Pictures/wallpapers/
+)
 
 declare -A SELECTED
 for pkg in "${PACKAGES[@]}"; do SELECTED[$pkg]=0; done
@@ -129,7 +136,7 @@ selection_patterns() {
     for pkg in "$@"; do
         [[ "$pkg" == desktop-* ]] && desktop=1
     done
-    (( desktop )) && printf '%s\n' "${GTK_PATTERNS[@]}"
+    (( desktop )) && printf '%s\n' "${DESKTOP_SHARED_PATTERNS[@]}"
     package_patterns "$@"
 }
 
@@ -249,10 +256,23 @@ preselect() {
 # can no longer be committed.
 assert_clean() {
     local -a specs=()
-    local pat dirty
+    local pat dirty pkg desktop_removed=0 desktop_kept=0
     while IFS= read -r pat; do
         specs+=("$(pathspec_of "$pat")")
     done < <(package_patterns "$@")
+    for pkg in "$@"; do
+        [[ "$pkg" == desktop-* ]] && desktop_removed=1
+    done
+    if (( desktop_removed )); then
+        for pkg in "${PACKAGES[@]}"; do
+            [[ "$pkg" == desktop-* && ${SELECTED[$pkg]} -eq 1 ]] && desktop_kept=1
+        done
+        if (( ! desktop_kept )); then
+            for pat in "${DESKTOP_SHARED_PATTERNS[@]}"; do
+                specs+=("$(pathspec_of "$pat")")
+            done
+        fi
+    fi
     [[ ${#specs[@]} -gt 0 ]] || return 0
 
     dirty="$(config status --porcelain -- "${specs[@]}" 2>/dev/null || true)"
@@ -617,6 +637,14 @@ if [[ ${SELECTED[copilot]} -eq 1 ]]; then
     else
         warn "node not installed — skipping knowledge-tracking extension"
     fi
+fi
+
+if [[ ${SELECTED[nvim]} -eq 1 ]] && command -v update-desktop-database &>/dev/null && [[ -d "$HOME/.local/share/applications" ]]; then
+    update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+fi
+
+if [[ ${SELECTED[desktop-wayland]} -eq 1 ]] && command -v systemctl &>/dev/null; then
+    systemctl --user daemon-reload 2>/dev/null || true
 fi
 
 show_list

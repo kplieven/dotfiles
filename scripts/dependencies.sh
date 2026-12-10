@@ -306,19 +306,58 @@ detect_vimix_cursor_theme() {
     return 1
 }
 
+configure_kitty_defaults() {
+    local app_dir="$HOME/.local/share/applications"
+    local kitty_app_dir="$HOME/.local/kitty.app/share/applications"
+    local kitty_icon="$HOME/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png"
+    local kitty_bin="$HOME/.local/bin/kitty"
+    local desktop
+
+    if [[ -d "$kitty_app_dir" ]]; then
+        mkdir -p "$app_dir"
+        for desktop in kitty.desktop kitty-open.desktop; do
+            [[ -f "$kitty_app_dir/$desktop" ]] || continue
+            if [[ ! -f "$app_dir/$desktop" ]]; then
+                cp "$kitty_app_dir/$desktop" "$app_dir/$desktop"
+                sed -i "s|^Exec=kitty|Exec=$kitty_bin|g; s|^TryExec=kitty|TryExec=$kitty_bin|g" "$app_dir/$desktop"
+                if [[ -f "$kitty_icon" ]]; then
+                    sed -i "s|^Icon=kitty$|Icon=$kitty_icon|g" "$app_dir/$desktop"
+                fi
+                ok "Installed $desktop into $app_dir"
+            fi
+        done
+        if command -v update-desktop-database &>/dev/null; then
+            update-desktop-database "$app_dir" 2>/dev/null || true
+        fi
+    fi
+
+    if [[ -x "$kitty_bin" ]] && command -v update-alternatives &>/dev/null; then
+        local current_alt="" resolved_kitty=""
+        current_alt="$(readlink -f /etc/alternatives/x-terminal-emulator 2>/dev/null || true)"
+        resolved_kitty="$(readlink -f "$kitty_bin" 2>/dev/null || echo "$kitty_bin")"
+        if [[ "$current_alt" != "$resolved_kitty" ]]; then
+            sudo update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator "$kitty_bin" 50
+            sudo update-alternatives --set x-terminal-emulator "$kitty_bin"
+            ok "Configured x-terminal-emulator to kitty"
+        else
+            warn "x-terminal-emulator already set to kitty"
+        fi
+    fi
+}
+
 install_kitty() {
     if command -v kitty &>/dev/null; then
         warn "kitty already installed"
-        return
+    else
+        sudo apt-get install -y curl
+        curl -fsSL https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n
+        local kitty_bin="$HOME/.local/kitty.app/bin"
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$kitty_bin/kitty" "$HOME/.local/bin/kitty"
+        ln -sf "$kitty_bin/kitten" "$HOME/.local/bin/kitten"
+        ok "kitty installed"
     fi
-
-    sudo apt-get install -y curl
-    curl -fsSL https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n
-    local kitty_bin="$HOME/.local/kitty.app/bin"
-    mkdir -p "$HOME/.local/bin"
-    ln -sf "$kitty_bin/kitty" "$HOME/.local/bin/kitty"
-    ln -sf "$kitty_bin/kitten" "$HOME/.local/bin/kitten"
-    ok "kitty installed"
+    configure_kitty_defaults
 }
 
 link_i3_bin_scripts() {
@@ -337,10 +376,10 @@ link_i3_bin_scripts() {
     ok "Symlinked i3 bin scripts into ~/.local/bin"
 }
 
-configure_i3_vimix_cursors() {
+configure_vimix_default_cursor() {
     local vimix_theme
     if ! vimix_theme="$(detect_vimix_cursor_theme)"; then
-        warn "Could not find Vimix cursor theme — skipping i3 cursor config"
+        warn "Could not find Vimix cursor theme — skipping default cursor config"
         return
     fi
 
@@ -351,29 +390,7 @@ configure_i3_vimix_cursors() {
 [Icon Theme]
 Inherits=${vimix_theme}
 EOF
-    ok "Configured i3/X11 cursor theme to ${vimix_theme}"
-}
-
-configure_sway_vimix_cursors() {
-    local vimix_theme
-    if ! vimix_theme="$(detect_vimix_cursor_theme)"; then
-        warn "Could not find Vimix cursor theme — skipping Sway cursor config"
-        return
-    fi
-
-    local sway_config="$HOME/.config/sway/config"
-    local sway_line="seat seat0 xcursor_theme ${vimix_theme} 24"
-    if [[ ! -f "$sway_config" ]]; then
-        warn "Sway config not found at $sway_config — skipping Sway cursor config"
-        return
-    fi
-
-    if grep -q '^seat seat0 xcursor_theme ' "$sway_config"; then
-        sed -i "s|^seat seat0 xcursor_theme .*|${sway_line}|" "$sway_config"
-    else
-        printf '\n%s\n' "$sway_line" >> "$sway_config"
-    fi
-    ok "Configured Sway cursor theme to ${vimix_theme}"
+    ok "Configured default cursor theme to ${vimix_theme}"
 }
 
 # ---------------------------------------------------------------------------
@@ -381,15 +398,15 @@ configure_sway_vimix_cursors() {
 # ---------------------------------------------------------------------------
 CATEGORIES=(shell build-tools rust nvim git terminal docker desktop-x11 desktop-wayland)
 LABELS=(
-    "Shell          — zsh, antigen, CLI tools (eza, ripgrep, bat, fd, dust, starship, bottom, rm-improved, cpx), set as default shell"
-    "Build tools    — C/C++ compiler toolchain and build/debug utilities"
-    "Rust toolchain — rustup, cargo, common native build dependencies"
-    "Neovim         — build from source, tree-sitter-cli, fnm/Node, Mermaid CLI"
-    "Git tools      — lazygit"
-    "Terminal       — kitty, JetBrains Mono Nerd Font, Symbols Nerd Font"
-    "Docker         — Docker Engine and Compose plugin"
-    "Desktop (X11)  — i3, arandr, autorandr, betterlockscreen, picom, polybar, dunst, playerctl, bluetui, impala, Vimix cursors, 0xProto Nerd Font, Symbols Nerd Font"
-    "Desktop (Sway) — sway, waybar, kanshi, Vimix cursors"
+    "Shell              — zsh, antigen, CLI tools (eza, ripgrep, bat, fd, dust, starship, bottom, rm-improved, cpx), set as default shell"
+    "Build tools        — C/C++ compiler toolchain and build/debug utilities"
+    "Rust toolchain     — rustup, cargo, common native build dependencies"
+    "Neovim             — build from source, tree-sitter-cli, fnm/Node, Mermaid CLI"
+    "Git tools          — lazygit"
+    "Terminal           — kitty, JetBrains Mono Nerd Font, 0xProto Nerd Font, Symbols Nerd Font"
+    "Docker             — Docker Engine and Compose plugin"
+    "Desktop (X11)      — i3, arandr, autorandr, betterlockscreen, picom, polybar, dunst, playerctl, bluetui, impala, Inter/Nerd Fonts, Vimix cursors"
+    "Desktop (Hyprland) — hyprland, waybar, swaync, rofi, wlogout, hyprlock, hypridle, hyprpaper, grim/slurp, cliphist, brightnessctl, playerctl, nwg-displays, bluetui, impala, Inter/Nerd Fonts, themes"
 )
 
 # What proves a category is already on the machine: the binaries it provides,
@@ -401,10 +418,10 @@ declare -A DETECT=(
     [rust]="rustup cargo"
     [nvim]="nvim tree-sitter fnm node npm mmdc"
     [git]="git lazygit"
-    [terminal]="kitty $HOME/.local/share/fonts/JetBrainsMonoNerdFont $HOME/.local/share/fonts/0xProtoNerdFont/0xProtoNerdFont*.ttf $HOME/.local/share/fonts/NerdFontsSymbolsOnly/*.ttf"
+    [terminal]="kitty $HOME/.local/share/applications/kitty.desktop $HOME/.local/share/fonts/JetBrainsMonoNerdFont $HOME/.local/share/fonts/0xProtoNerdFont/0xProtoNerdFont*.ttf $HOME/.local/share/fonts/NerdFontsSymbolsOnly/*.ttf"
     [docker]="docker"
-    [desktop-x11]="i3 polybar dunst rofi picom feh flameshot playerctl arandr autorandr betterlockscreen i3lock bluetui impala $HOME/.local/share/icons/Vimix-cursors* $HOME/.themes/Graphite-Dark $HOME/.local/share/icons/Tela-dark $HOME/.local/share/rofi/themes"
-    [desktop-wayland]="sway waybar kanshi swaylock swaybg wl-copy wlogout $HOME/.local/share/icons/Vimix-cursors*"
+    [desktop-x11]="i3 polybar dunst rofi picom feh flameshot playerctl arandr autorandr betterlockscreen i3lock bluetui impala /usr/share/fonts/opentype/inter/*.otf $HOME/.local/share/icons/Vimix-cursors* $HOME/.themes/Graphite-Dark $HOME/.local/share/icons/Tela-dark $HOME/.local/share/rofi/themes"
+    [desktop-wayland]="hyprland waybar swaync rofi hyprlock hypridle hyprpaper grim slurp wl-copy cliphist brightnessctl playerctl wlogout nwg-displays kitty bluetui impala /usr/libexec/hyprpolkitagent /usr/share/fonts/opentype/inter/*.otf $HOME/.local/share/fonts/0xProtoNerdFont/0xProtoNerdFont*.ttf $HOME/.local/share/fonts/NerdFontsSymbolsOnly/*.ttf $HOME/.local/share/icons/Vimix-cursors* $HOME/.themes/Graphite-Dark $HOME/.local/share/icons/Tela-dark"
 )
 
 # cargo-binstall's bin dir is not necessarily on PATH yet in this session.
@@ -521,8 +538,8 @@ usage() {
     echo "  --git              Lazygit"
     echo "  --terminal         Kitty terminal, JetBrains Mono Nerd Font, Symbols Nerd Font"
     echo "  --docker           Docker Engine and Compose plugin"
-    echo "  --desktop-x11      i3, arandr, autorandr, betterlockscreen, polybar, dunst, playerctl, bluetui, impala, Vimix cursors, 0xProto Nerd Font, Symbols Nerd Font"
-    echo "  --desktop-wayland  Sway, waybar, kanshi, Vimix cursors"
+    echo "  --desktop-x11      i3, arandr, autorandr, betterlockscreen, polybar, dunst, playerctl, bluetui, impala, Inter/Nerd Fonts, Vimix cursors"
+    echo "  --desktop-wayland  Hyprland, waybar, swaync, rofi, wlogout, hyprlock/idle/paper, grim/slurp, cliphist, brightnessctl, playerctl, nwg-displays, bluetui, impala, Inter/Nerd Fonts, themes"
     echo "  --help             Show this help message"
     echo ""
     echo "If no flags are given, an interactive menu is displayed, including"
@@ -972,7 +989,7 @@ install_terminal() {
 install_desktop_x11() {
     info "Installing X11 desktop tools..."
 
-    sudo apt-get install -y i3 arandr autoconf autorandr dunst picom rofi feh flameshot playerctl wget unzip git build-essential cmake pkg-config libxcb1-dev libxcb-xkb-dev libxcb-image0-dev libxcb-util-dev libxcb-util0-dev libxcb-xinerama0-dev libxcb-randr0-dev libxcb-composite0-dev libxcb-xrm-dev libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev libpam0g-dev libev-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libgif-dev libcairo2-dev libfontconfig1-dev libx11-xcb-dev libxcb-cursor-dev
+    sudo apt-get install -y i3 arandr autoconf autorandr dunst picom rofi feh flameshot playerctl fonts-inter wget unzip git build-essential cmake pkg-config libxcb1-dev libxcb-xkb-dev libxcb-image0-dev libxcb-util-dev libxcb-util0-dev libxcb-xinerama0-dev libxcb-randr0-dev libxcb-composite0-dev libxcb-xrm-dev libxkbcommon-dev libxkbcommon-x11-dev libxkbfile-dev libpam0g-dev libev-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libgif-dev libcairo2-dev libfontconfig1-dev libx11-xcb-dev libxcb-cursor-dev
     sudo apt-get install -y sassc
     install_0xproto_font
     install_symbols_nerd_font
@@ -981,7 +998,7 @@ install_desktop_x11() {
     install_tela_icon_theme
     install_rofi_theme
     install_kitty
-    configure_i3_vimix_cursors
+    configure_vimix_default_cursor
     link_i3_bin_scripts
 
     # i3lock-color / betterlockscreen
@@ -1044,21 +1061,71 @@ install_desktop_x11() {
 }
 
 # ---------------------------------------------------------------------------
-# Category: Desktop (Sway / Wayland)
+# Category: Desktop (Hyprland / Wayland)
 # ---------------------------------------------------------------------------
 install_desktop_wayland() {
-    info "Installing Wayland desktop tools..."
+    info "Installing Hyprland / Wayland desktop tools..."
 
-    sudo apt-get install -y sway waybar swaylock swaybg wl-clipboard wlogout sassc
+    if ! apt-cache show hyprland &>/dev/null; then
+        fail "hyprland is not available in apt (requires Ubuntu 26.04+)"
+        return 1
+    fi
+
+    sudo apt-get install -y \
+        hyprland \
+        xdg-desktop-portal-hyprland \
+        hyprland-qtutils \
+        waybar \
+        sway-notification-center \
+        rofi \
+        hyprlock \
+        hypridle \
+        hyprpaper \
+        hyprpolkitagent \
+        grim \
+        slurp \
+        wl-clipboard \
+        cliphist \
+        brightnessctl \
+        playerctl \
+        wlogout \
+        nwg-displays \
+        fonts-inter \
+        jq \
+        python3 \
+        libglib2.0-bin \
+        libnotify-bin \
+        gnome-keyring \
+        wireplumber \
+        bluez \
+        sassc \
+        curl \
+        unzip \
+        git
+
+    install_0xproto_font
+    install_symbols_nerd_font
     install_vimix_cursors
     install_graphite_gtk_theme
     install_tela_icon_theme
-    configure_sway_vimix_cursors
+    install_kitty
+    configure_vimix_default_cursor
 
-    # kanshi
-    sudo apt-get install -y kanshi 2>/dev/null || warn "kanshi not in apt, install manually"
+    # brightnessctl needs video group membership without sudo
+    local video_user="${SUDO_USER:-$USER}"
+    if id -nG "$video_user" | grep -qw video; then
+        warn "$video_user is already in the video group"
+    else
+        sudo usermod -aG video "$video_user"
+        warn "Added $video_user to the video group; re-login is required for brightnessctl"
+    fi
 
-    ok "Wayland desktop tools installed"
+    # Launched by the waybar network and bluetooth modules
+    if ! install_cargo_tools bluetui impala; then
+        return 1
+    fi
+
+    ok "Hyprland / Wayland desktop tools installed"
 }
 
 # ---------------------------------------------------------------------------
