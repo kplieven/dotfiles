@@ -1,12 +1,12 @@
 configuration {
 modi: "window,run,ssh,combi";
-font: "0xProto Nerd Font Mono 10";
+font: "Inter 10";
 /*	location: 0;*/
 /*	yoffset: 0;*/
 /*	xoffset: 0;*/
 /*	fixed-num-lines: true;*/
 show-icons: true;
-/*	terminal: "rofi-sensible-terminal";*/
+	terminal: "kitty";
 /*	ssh-client: "ssh";*/
 /*	ssh-command: "{terminal} -e {ssh-client} {host} [-p {port}]";*/
 /*	run-command: "{cmd}";*/
@@ -18,7 +18,7 @@ icon-theme: "Tela-dark";
 /*	drun-match-fields: "name,generic,exec,categories,keywords";*/
 /*	drun-categories: ;*/
 /*	drun-show-actions: false;*/
-/*	drun-display-format: "{name} [<span weight='light' size='small'><i>({generic})</i></span>]";*/
+drun-display-format: "{name}";
 /*	drun-url-launcher: "xdg-open";*/
 /*	disable-history: false;*/
 /*	ignored-prefixes: "";*/
@@ -44,7 +44,7 @@ dpi: 128;
 /*	click-to-exit: true;*/
 /*	theme: ;*/
 /*	max-history-size: 25;*/
-/*	combi-hide-mode-prefix: false;*/
+combi-hide-mode-prefix: true;
 /*	matching-negate-char: '-' /* unsupported */;*/
 /*	cache-dir: ;*/
 /*	window-thumbnail: false;*/
@@ -144,6 +144,15 @@ dpi: 128;
       directories-first: true;
       sorting-method:    "name";
   }
+  drun {
+      fallback-icon: "application-x-executable";
+  }
+  run {
+      fallback-icon: "utilities-terminal";
+  }
+  ssh {
+      fallback-icon: "network-server";
+  }
 }
 //@theme "/home/karlie/.local/share/rofi/themes/nord.rasi"
 //@theme "/home/karlie/.local/share/rofi/themes/simple-tokyonight.rasi"
@@ -152,8 +161,9 @@ dpi: 128;
 //@theme "/home/karlie/.local/share/rofi/themes/windows11-grid-light.rasi"
 //@theme "/home/karlie/.local/share/rofi/themes/windows11-list-light.rasi"
 //@theme "/home/karlie/.local/share/rofi/themes/rounded-nord-dark.rasi"
-@theme "/home/karlie/.local/share/rofi/themes/rounded-nord-dark.rasi"
+//@theme "/home/karlie/.local/share/rofi/themes/rounded-nord-dark.rasi"
+@theme "midnight-glass"
 
 * {
-    font: "0xProto Nerd Font Mono 10";
+    font: "Inter 10";
 }

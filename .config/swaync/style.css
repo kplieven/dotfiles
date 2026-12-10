@@ -1,0 +1,130 @@
+/* SwayNC — Midnight Frosted-Glass (Catppuccin Mocha-inspired) */
+
+:root {
+  --cc-bg: rgba(17, 17, 27, 0.78);
+  --noti-border-color: rgba(205, 214, 244, 0.10);
+  --noti-bg: 24, 24, 37;
+  --noti-bg-alpha: 0.84;
+  --noti-bg-darker: rgba(17, 17, 27, 0.90);
+  --noti-bg-hover: rgba(49, 50, 68, 0.85);
+  --noti-bg-focus: transparent;
+  --noti-close-bg: rgba(69, 71, 90, 0.85);
+  --noti-close-bg-hover: rgba(243, 139, 168, 0.85);
+  --text-color: #cdd6f4;
+  --text-color-disabled: #6c7086;
+  --bg-selected: #89b4fa;
+  --border: 1px solid rgba(205, 214, 244, 0.10);
+  --border-radius: 12px;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+  --notification-shadow: none;
+}
+
+* {
+  font-family: "Inter", "Symbols Nerd Font Mono", sans-serif;
+  font-weight: 700;
+}
+
+.control-center {
+  background: var(--cc-bg);
+  border: 1px solid rgba(137, 180, 250, 0.22);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.widget-title {
+  color: #cdd6f4;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 4px 6px 8px 6px;
+}
+
+.widget-title > button {
+  background: rgba(49, 50, 68, 0.70);
+  border: 1px solid rgba(205, 214, 244, 0.10);
+  border-radius: 8px;
+  color: #cdd6f4;
+  font-size: 12px;
+  padding: 4px 10px;
+}
+
+.widget-title > button:hover {
+  background: rgba(137, 180, 250, 0.22);
+  border-color: rgba(137, 180, 250, 0.45);
+}
+
+.widget-dnd {
+  color: #a6adc8;
+  font-size: 13px;
+  margin: 4px 6px 8px 6px;
+}
+
+.widget-dnd > switch {
+  background: rgba(49, 50, 68, 0.85);
+  border: 1px solid rgba(205, 214, 244, 0.10);
+  border-radius: 12px;
+}
+
+.widget-dnd > switch:checked {
+  background: #89b4fa;
+}
+
+.widget-dnd > switch slider {
+  background: #cdd6f4;
+  border-radius: 10px;
+}
+
+.control-center .control-center-list row,
+.notification-group,
+.notification-group:focus,
+.notification-group:focus:focus-visible,
+.notification-group:hover,
+.notification-row,
+.notification-row:focus,
+.notification-row:focus:focus-visible {
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+.control-center .control-center-list .notification {
+  box-shadow: none;
+}
+
+.notification-group.collapsed .notification-row .notification {
+  background-color: rgba(var(--noti-bg), var(--noti-bg-alpha));
+}
+
+.notification-row .notification-background .notification.critical {
+  border: 1px solid rgba(243, 139, 168, 0.75);
+}
+
+.summary {
+  color: #cdd6f4;
+  font-weight: 700;
+}
+
+.time {
+  color: #7f849c;
+  font-size: 11px;
+}
+
+.body,
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  color: #bac2de;
+  font-weight: 700;
+}
+
+.widget-mpris {
+  background: transparent;
+  border: none;
+  margin: 4px 6px 8px 6px;
+  padding: 0;
+}
+
+.widget-mpris .widget-mpris-player {
+  margin: 0;
+  border: 1px solid rgba(205, 214, 244, 0.09);
+  border-radius: 10px;
+  box-shadow: none;
+}

@@ -1,157 +1,183 @@
-@import "frappe.css";
+/* Waybar — Slim Single Frosted Bar (Catppuccin Mocha-inspired palette) */
 
 * {
-  font-family: JetBrainsMono Nerd Font;
-  font-size: 14px;
+  font-family: "Inter", "Symbols Nerd Font", sans-serif;
+  font-feature-settings: "tnum";
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  border-radius: 0;
   min-height: 0;
 }
 
-#waybar {
-  background: rgba(0, 0, 0, 0.4);
-  color: @text;
-  margin: 0px;
+window#waybar {
+  background-color: rgba(17, 17, 27, 0.82);
+  border-bottom: 1px solid rgba(205, 214, 244, 0.08);
+  color: #cdd6f4;
 }
 
+/* Tooltips */
+tooltip {
+  background-color: rgba(17, 17, 27, 0.95);
+  border: 1px solid rgba(137, 180, 250, 0.30);
+  border-radius: 8px;
+}
+
+tooltip label {
+  color: #cdd6f4;
+  font-weight: 700;
+  padding: 5px 9px;
+}
+
+/* Workspaces */
 #workspaces {
-  border-radius: 0 0 0.5rem 0.5rem;
-  margin: 5px;
-  background-color: @surface0;
-  margin-left: 1rem;
+  padding-left: 2px;
 }
 
 #workspaces button {
-  color: @lavender;
-  border-top: 4px solid #34495e;
-  border-radius: 0 0 0.5rem 0.5rem;
-  padding: 0.4rem;
-}
-
-#workspaces button.active {
-  color: @sky;
-  border-radius: 0 0 0.5rem 0.5rem;
+  padding: 0 9px;
+  color: #6c7086;
+  background-color: transparent;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 #workspaces button:hover {
-  color: @sapphire;
-  border-radius: 0 0 0.5rem 0.5rem;
+  background-color: rgba(205, 214, 244, 0.06);
+  color: #cdd6f4;
+  box-shadow: inherit;
+  text-shadow: inherit;
 }
 
-#workspaces button.focused {
-  border-top: 4px solid @sky;
-  border-radius: 0 0 0.5rem 0.5rem;
+#workspaces button.visible {
+  color: #bac2de;
+  border-bottom: 2px solid rgba(205, 214, 244, 0.25);
 }
 
-#custom-music {
-  background-color: @surface0;
-  color: @spotify;
-  border-radius: 0.5rem;
-  padding: 0.5rem 1rem;
-  margin: 5px 0;
+#workspaces button.active {
+  color: #89b4fa;
+  font-weight: 800;
+  background-color: rgba(137, 180, 250, 0.09);
+  border-bottom: 2px solid #89b4fa;
 }
 
-#custom-music:hover {
-  background-color: @spotify-hover;
+#workspaces button.urgent {
+  color: #f38ba8;
+  font-weight: 800;
+  background-color: rgba(243, 139, 168, 0.14);
+  border-bottom: 2px solid #f38ba8;
 }
 
-#disk,
-#backlight,
-#clock,
-#battery,
-#pulseaudio,
-#custom-lock,
-#custom-power {
-  background-color: @surface0;
-  padding: 0.5rem 1rem;
-  margin: 5px 0;
+/* Submap / mode indicator */
+#submap {
+  padding: 0 10px;
+  color: #f38ba8;
+  font-weight: 800;
+  background-color: rgba(243, 139, 168, 0.14);
+  border-bottom: 2px solid #f38ba8;
 }
 
+/* Now playing (MPRIS / Spotify) */
+#mpris {
+  padding: 0 10px;
+  color: #cdd6f4;
+  border-bottom: 2px solid #a6e3a1;
+  transition: background-color 0.15s ease;
+}
+
+#mpris:hover {
+  background-color: rgba(166, 227, 161, 0.08);
+}
+
+#mpris.paused {
+  color: #6c7086;
+  border-bottom: 2px solid rgba(108, 112, 134, 0.45);
+}
+
+/* Active window title */
+#window {
+  padding: 0 12px;
+  color: #9399b2;
+}
+
+/* Center clock */
 #clock {
-  color: @blue;
-  border-radius: 0px 0.5rem 0.5rem 0px;
-  margin-right: 0.5rem;
+  padding: 0 12px;
+  color: #cdd6f4;
+  transition: background-color 0.15s ease;
 }
 
 #clock:hover {
-  background-color: @sky-hover;
+  background-color: rgba(205, 214, 244, 0.06);
 }
 
-#battery {
-  color: @green;
+/* Right modules */
+#disk,
+#battery,
+#pulseaudio,
+#backlight,
+#temperature,
+#network,
+#bluetooth,
+#custom-vpn,
+#custom-notification,
+#tray {
+  padding: 0 8px;
+  color: #cdd6f4;
+  transition: background-color 0.15s ease;
 }
 
-#battery.charging {
-  color: @green;
+/* Subtle centered hairline dividers between logical groups */
+#battery,
+#pulseaudio,
+#custom-vpn {
+  padding: 0 12px 0 8px;
+  margin-right: 4px;
+  background-image: linear-gradient(to bottom, rgba(205, 214, 244, 0.14), rgba(205, 214, 244, 0.14));
+  background-size: 1px 11px;
+  background-position: right center;
+  background-repeat: no-repeat;
 }
 
-#battery.warning:not(.charging) {
-  color: @red;
+#disk:hover,
+#temperature:hover,
+#battery:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#network:hover,
+#bluetooth:hover,
+#custom-vpn:hover,
+#custom-notification:hover {
+  background-color: rgba(205, 214, 244, 0.07);
 }
 
-#battery:hover {
-  background-color: @sky-hover;
+#battery.warning {
+  color: #f9e2af;
 }
 
-#backlight {
-  color: @yellow;
+#battery.critical,
+#temperature.critical {
+  color: #f38ba8;
 }
 
-#backlight:hover {
-  background-color: @sky-hover;
+#custom-vpn.disconnected {
+  color: #6c7086;
 }
 
-#backlight, #battery {
-    border-radius: 0;
+#custom-notification {
+  color: #cba6f7;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 0 8px;
 }
 
-#pulseaudio {
-  color: @maroon;
-}
-
-#pulseaudio:hover {
-  background-color: @sky-hover;
-}
-
-#disk {
-  border-radius: 0.5rem 0px 0px 0.5rem;
-  margin-left: 0.5rem;
-}
-
-#disk:hover {
-  background-color: @sky-hover;
-}
-
-#custom-lock {
-    border-radius: 0.5rem 0px 0px 0.5rem;
-    color: @lavender;
-}
-
-#custom-lock:hover {
-    color: @sky;
-    background-color: @sky-hover;
-}
-
-#custom-power {
-    margin-right: 1rem;
-    border-radius: 0px 0.5rem 0.5rem 0px;
-    color: @red;
-}
-
-#custom-power:hover {
-  background-color: @sky-hover;
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification,
+#custom-notification.dnd-inhibited-none,
+#custom-notification.dnd-inhibited-notification {
+  color: #6c7086;
 }
 
 #tray {
-  margin: 5px;
-  background-color: @surface0;
-  margin-right: 0.5rem;
-  border-radius: 0.5rem;
-}
-
-#tray * {
-  border-radius: 0.5rem;
-  padding: 0.4rem;
-}
-
-#tray *:hover {
-  background-color: @sky-hover;
+  padding: 0 8px 0 6px;
 }

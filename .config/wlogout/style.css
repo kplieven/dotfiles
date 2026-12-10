@@ -1,0 +1,117 @@
+/* wlogout — Midnight Frosted-Glass (Catppuccin Mocha-inspired) */
+
+* {
+    background-image: none;
+    box-shadow: none;
+    font-family: "Inter", sans-serif;
+}
+
+window {
+    background-color: rgba(17, 17, 27, 0.54);
+}
+
+button {
+    color: #cdd6f4;
+    font-size: 13px;
+    font-weight: 600;
+    background-color: rgba(24, 24, 37, 0.78);
+    border: 1px solid rgba(205, 214, 244, 0.12);
+    border-radius: 14px;
+    padding: 6px;
+    background-repeat: no-repeat;
+    background-position: center 36%;
+    background-size: 46px 46px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+    outline-style: none;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+button:focus,
+button:hover,
+button:active {
+    outline-style: none;
+}
+
+/* Lock — Blue (#89b4fa) */
+#lock {
+    background-image: image(url("icons/lock.svg"));
+}
+#lock:focus,
+#lock:hover,
+#lock:active {
+    background-image: image(url("icons/lock-hover.svg"));
+    background-color: rgba(137, 180, 250, 0.16);
+    border-color: rgba(137, 180, 250, 0.65);
+    color: #89b4fa;
+    box-shadow: 0 8px 28px rgba(137, 180, 250, 0.16);
+}
+
+/* Logout — Mauve (#cba6f7) */
+#logout {
+    background-image: image(url("icons/logout.svg"));
+}
+#logout:focus,
+#logout:hover,
+#logout:active {
+    background-image: image(url("icons/logout-hover.svg"));
+    background-color: rgba(203, 166, 247, 0.16);
+    border-color: rgba(203, 166, 247, 0.65);
+    color: #cba6f7;
+    box-shadow: 0 8px 28px rgba(203, 166, 247, 0.16);
+}
+
+/* Suspend — Sapphire (#74c7ec) */
+#suspend {
+    background-image: image(url("icons/suspend.svg"));
+}
+#suspend:focus,
+#suspend:hover,
+#suspend:active {
+    background-image: image(url("icons/suspend-hover.svg"));
+    background-color: rgba(116, 199, 236, 0.16);
+    border-color: rgba(116, 199, 236, 0.65);
+    color: #74c7ec;
+    box-shadow: 0 8px 28px rgba(116, 199, 236, 0.16);
+}
+
+/* Hibernate — Teal (#94e2d5) */
+#hibernate {
+    background-image: image(url("icons/hibernate.svg"));
+}
+#hibernate:focus,
+#hibernate:hover,
+#hibernate:active {
+    background-image: image(url("icons/hibernate-hover.svg"));
+    background-color: rgba(148, 226, 213, 0.16);
+    border-color: rgba(148, 226, 213, 0.65);
+    color: #94e2d5;
+    box-shadow: 0 8px 28px rgba(148, 226, 213, 0.16);
+}
+
+/* Reboot — Peach (#fab387) */
+#reboot {
+    background-image: image(url("icons/reboot.svg"));
+}
+#reboot:focus,
+#reboot:hover,
+#reboot:active {
+    background-image: image(url("icons/reboot-hover.svg"));
+    background-color: rgba(250, 179, 135, 0.16);
+    border-color: rgba(250, 179, 135, 0.65);
+    color: #fab387;
+    box-shadow: 0 8px 28px rgba(250, 179, 135, 0.16);
+}
+
+/* Shutdown — Red (#f38ba8) */
+#shutdown {
+    background-image: image(url("icons/shutdown.svg"));
+}
+#shutdown:focus,
+#shutdown:hover,
+#shutdown:active {
+    background-image: image(url("icons/shutdown-hover.svg"));
+    background-color: rgba(243, 139, 168, 0.18);
+    border-color: rgba(243, 139, 168, 0.70);
+    color: #f38ba8;
+    box-shadow: 0 8px 28px rgba(243, 139, 168, 0.18);
+}
