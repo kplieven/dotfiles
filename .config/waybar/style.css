@@ -1,4 +1,6 @@
-/* Waybar — Slim Single Frosted Bar (Catppuccin Mocha-inspired palette) */
+/* Waybar — Slim Single Frosted Bar (themed via `config theme`) */
+
+@import "../theme/current/colors.css";
 
 * {
   font-family: "Inter", "Symbols Nerd Font", sans-serif;
@@ -11,20 +13,20 @@
 }
 
 window#waybar {
-  background-color: rgba(17, 17, 27, 0.82);
-  border-bottom: 1px solid rgba(205, 214, 244, 0.08);
-  color: #cdd6f4;
+  background-color: @theme_bar_bg;
+  border-bottom: 1px solid alpha(@theme_fg, 0.16);
+  color: @theme_fg;
 }
 
 /* Tooltips */
 tooltip {
-  background-color: rgba(17, 17, 27, 0.95);
-  border: 1px solid rgba(137, 180, 250, 0.30);
+  background-color: @theme_tooltip_bg;
+  border: 1px solid alpha(@theme_accent, 0.55);
   border-radius: 8px;
 }
 
 tooltip label {
-  color: #cdd6f4;
+  color: @theme_fg;
   font-weight: 700;
   padding: 5px 9px;
 }
@@ -36,82 +38,157 @@ tooltip label {
 
 #workspaces button {
   padding: 0 9px;
-  color: #6c7086;
+  color: @theme_muted;
   background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+  -gtk-icon-effect: none;
   border-bottom: 2px solid transparent;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 #workspaces button:hover {
-  background-color: rgba(205, 214, 244, 0.06);
-  color: #cdd6f4;
-  box-shadow: inherit;
-  text-shadow: inherit;
+  background-color: alpha(@theme_fg, 0.07);
+  background-image: none;
+  color: @theme_fg;
+  box-shadow: none;
+  text-shadow: none;
 }
 
 #workspaces button.visible {
-  color: #bac2de;
-  border-bottom: 2px solid rgba(205, 214, 244, 0.25);
+  color: @theme_fg_sub;
+  border-bottom: 2px solid alpha(@theme_fg, 0.25);
 }
 
 #workspaces button.active {
-  color: #89b4fa;
+  color: @theme_accent;
   font-weight: 800;
-  background-color: rgba(137, 180, 250, 0.09);
-  border-bottom: 2px solid #89b4fa;
+  background-color: alpha(@theme_accent, 0.09);
+  border-bottom: 2px solid @theme_accent;
+}
+
+/* Minimal alert keyframes */
+@keyframes critical-pulse {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: alpha(@theme_red, 0.16);
+  }
+}
+
+@keyframes urgent-pulse {
+  from {
+    background-color: alpha(@theme_red, 0.06);
+  }
+  to {
+    background-color: alpha(@theme_red, 0.22);
+  }
 }
 
 #workspaces button.urgent {
-  color: #f38ba8;
+  color: @theme_red;
   font-weight: 800;
-  background-color: rgba(243, 139, 168, 0.14);
-  border-bottom: 2px solid #f38ba8;
+  background-color: alpha(@theme_red, 0.14);
+  border-bottom: 2px solid @theme_red;
+  animation: urgent-pulse 2.2s ease-in-out infinite alternate;
 }
 
 /* Submap / mode indicator */
 #submap {
   padding: 0 10px;
-  color: #f38ba8;
+  color: @theme_red;
   font-weight: 800;
-  background-color: rgba(243, 139, 168, 0.14);
-  border-bottom: 2px solid #f38ba8;
+  background-color: alpha(@theme_red, 0.14);
+  border-bottom: 2px solid @theme_red;
+}
+
+/* Scratchpad indicator (hidden when empty) */
+#custom-scratchpad {
+  padding: 0 9px;
+  color: @theme_fg;
+  border-bottom: 2px solid alpha(@theme_teal, 0.40);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#custom-scratchpad:hover {
+  background-color: alpha(@theme_teal, 0.08);
+}
+
+#custom-scratchpad.active {
+  color: @theme_teal;
+  background-color: alpha(@theme_teal, 0.11);
+  border-bottom: 2px solid @theme_teal;
 }
 
 /* Now playing (MPRIS / Spotify) */
 #mpris {
   padding: 0 10px;
-  color: #cdd6f4;
-  border-bottom: 2px solid #a6e3a1;
+  color: @theme_fg;
+  border-bottom: 2px solid @theme_green;
   transition: background-color 0.15s ease;
 }
 
 #mpris:hover {
-  background-color: rgba(166, 227, 161, 0.08);
+  background-color: alpha(@theme_green, 0.08);
 }
 
 #mpris.paused {
-  color: #6c7086;
-  border-bottom: 2px solid rgba(108, 112, 134, 0.45);
+  color: @theme_muted;
+  border-bottom: 2px solid alpha(@theme_muted, 0.45);
 }
 
 /* Active window title */
 #window {
   padding: 0 12px;
-  color: #9399b2;
+  color: @theme_fg_dim;
 }
 
-/* Center clock */
+/* Center clock & weather */
 #clock {
-  padding: 0 12px;
-  color: #cdd6f4;
-  transition: background-color 0.15s ease;
+  padding: 0 10px;
+  color: @theme_fg;
 }
 
-#clock:hover {
-  background-color: rgba(205, 214, 244, 0.06);
+#custom-weather {
+  padding: 0 10px 0 14px;
+  margin-left: 2px;
+  color: @theme_fg;
+  background-image: linear-gradient(to bottom, alpha(@theme_fg, 0.14), alpha(@theme_fg, 0.14));
+  background-size: 1px 11px;
+  background-position: left center;
+  background-repeat: no-repeat;
+}
+
+/* Privacy indicators (hidden when idle) */
+#privacy {
+  padding: 0 4px;
+  margin-right: 4px;
+}
+
+#privacy-item {
+  padding: 0 6px;
+  border-bottom: 2px solid transparent;
+}
+
+#privacy-item.screenshare {
+  color: @theme_orange;
+  background-color: alpha(@theme_orange, 0.10);
+  border-bottom: 2px solid @theme_orange;
+}
+
+#privacy-item.audio-in {
+  color: @theme_red;
+  background-color: alpha(@theme_red, 0.10);
+  border-bottom: 2px solid @theme_red;
 }
 
 /* Right modules */
+#power-profiles-daemon,
+#cpu,
+#memory,
 #disk,
 #battery,
 #pulseaudio,
@@ -120,11 +197,13 @@ tooltip label {
 #network,
 #bluetooth,
 #custom-vpn,
+#idle_inhibitor,
 #custom-notification,
-#tray {
+#tray,
+#custom-power {
   padding: 0 8px;
-  color: #cdd6f4;
-  transition: background-color 0.15s ease;
+  color: @theme_fg;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 /* Subtle centered hairline dividers between logical groups */
@@ -133,12 +212,15 @@ tooltip label {
 #custom-vpn {
   padding: 0 12px 0 8px;
   margin-right: 4px;
-  background-image: linear-gradient(to bottom, rgba(205, 214, 244, 0.14), rgba(205, 214, 244, 0.14));
+  background-image: linear-gradient(to bottom, alpha(@theme_fg, 0.14), alpha(@theme_fg, 0.14));
   background-size: 1px 11px;
   background-position: right center;
   background-repeat: no-repeat;
 }
 
+#power-profiles-daemon:hover,
+#cpu:hover,
+#memory:hover,
 #disk:hover,
 #temperature:hover,
 #battery:hover,
@@ -147,25 +229,48 @@ tooltip label {
 #network:hover,
 #bluetooth:hover,
 #custom-vpn:hover,
+#idle_inhibitor:hover,
 #custom-notification:hover {
-  background-color: rgba(205, 214, 244, 0.07);
+  background-color: alpha(@theme_fg, 0.07);
 }
 
 #battery.warning {
-  color: #f9e2af;
+  color: @theme_yellow;
 }
 
 #battery.critical,
 #temperature.critical {
-  color: #f38ba8;
+  color: @theme_red;
+}
+
+#battery.critical:not(.charging),
+#temperature.critical {
+  animation: critical-pulse 2.6s ease-in-out infinite alternate;
 }
 
 #custom-vpn.disconnected {
-  color: #6c7086;
+  color: @theme_muted;
+}
+
+#idle_inhibitor {
+  color: @theme_muted;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 0 8px;
+}
+
+#idle_inhibitor:hover {
+  color: @theme_fg;
+}
+
+#idle_inhibitor.activated {
+  color: @theme_yellow;
+  background-color: alpha(@theme_yellow, 0.08);
+  box-shadow: inset 0 -2px 0 @theme_yellow;
 }
 
 #custom-notification {
-  color: #cba6f7;
+  color: @theme_purple;
   font-size: 15px;
   font-weight: 400;
   padding: 0 8px;
@@ -175,9 +280,26 @@ tooltip label {
 #custom-notification.dnd-notification,
 #custom-notification.dnd-inhibited-none,
 #custom-notification.dnd-inhibited-notification {
-  color: #6c7086;
+  color: @theme_muted;
 }
 
 #tray {
   padding: 0 8px 0 6px;
+}
+
+#custom-power {
+  color: @theme_fg_dim;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 0 10px 0 12px;
+  margin-left: 2px;
+  background-image: linear-gradient(to bottom, alpha(@theme_fg, 0.14), alpha(@theme_fg, 0.14));
+  background-size: 1px 11px;
+  background-position: left center;
+  background-repeat: no-repeat;
+}
+
+#custom-power:hover {
+  color: @theme_red;
+  background-color: alpha(@theme_red, 0.10);
 }

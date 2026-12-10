@@ -1,0 +1,300 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "spacing": 0,
+
+  "modules-left": [
+    "hyprland/workspaces",
+    "hyprland/submap",
+    "custom/scratchpad",
+    "mpris",
+    "hyprland/window"
+  ],
+  "modules-center": [
+    "clock",
+    "custom/weather"
+  ],
+  "modules-right": [
+    "privacy",
+    "group/hardware",
+    "backlight",
+    "pulseaudio",
+    "network",
+    "bluetooth",
+    "custom/vpn",
+    "idle_inhibitor",
+    "custom/notification",
+    "tray",
+    "custom/power"
+  ],
+
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "sort-by": "number",
+    "on-click": "activate",
+    "all-outputs": false
+  },
+
+  "hyprland/submap": {
+    "format": "<span weight='normal' size='125%'>󰌌</span>  {}",
+    "tooltip": false
+  },
+
+  "custom/scratchpad": {
+    "format": "{}",
+    "return-type": "json",
+    "exec": "exec $HOME/.config/waybar/scripts/scratchpad.py",
+    "on-click": "hyprctl dispatch togglespecialworkspace scratchpad",
+    "escape": false
+  },
+
+  "mpris": {
+    "format": "<span color='{{green}}' weight='normal' size='125%'>{player_icon}</span>  {dynamic}",
+    "format-paused": "<span color='{{muted}}' weight='normal' size='125%'>{status_icon}</span>  {dynamic}",
+    "dynamic-order": ["artist", "title"],
+    "dynamic-separator": " — ",
+    "player-icons": {
+      "default": "󰎇",
+      "spotify": "󰓇"
+    },
+    "status-icons": {
+      "paused": "󰏤"
+    },
+    "max-length": 38,
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next"
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 40,
+    "separate-outputs": true
+  },
+
+  "clock": {
+    "format": "<span color='{{fg_dim}}'>{:%a %d %b</span>   <span color='{{accent}}'>·</span>   <span color='{{fg}}' weight='ultrabold'>%H:%M</span>}",
+    "interval": 60,
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "weeks-pos": "left",
+      "iso8601": true,
+      "format": {
+        "months": "<span color='{{fg}}'><b>{}</b></span>",
+        "days": "<span color='{{fg_sub}}'>{}</span>",
+        "weeks": "<span color='{{muted}}'>W{}</span>",
+        "weekdays": "<span color='{{accent}}'><b>{}</b></span>",
+        "today": "<span color='{{accent}}'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  "custom/weather": {
+    "interval": 900,
+    "signal": 8,
+    "return-type": "json",
+    "exec": "$HOME/.config/waybar/scripts/weather.py",
+    "escape": false
+  },
+
+  "privacy": {
+    "icon-spacing": 6,
+    "icon-size": 14,
+    "transition-duration": 200,
+    "ignore-monitor": true,
+    "modules": [
+      {
+        "type": "screenshare",
+        "tooltip": true,
+        "tooltip-icon-size": 16
+      },
+      {
+        "type": "audio-in",
+        "tooltip": true,
+        "tooltip-icon-size": 16
+      }
+    ]
+  },
+
+  "group/hardware": {
+    "orientation": "inherit",
+    "drawer": {
+      "transition-duration": 250,
+      "children-class": "hardware-item",
+      "transition-left-to-right": false
+    },
+    "modules": [
+      "battery",
+      "power-profiles-daemon",
+      "cpu",
+      "memory",
+      "temperature",
+      "disk"
+    ]
+  },
+
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Power profile: {profile}\nAdjusts CPU boost, fan curve, and thermal/power limits\nGPU affected indirectly via shared thermal budget\nClick to cycle",
+    "tooltip": true,
+    "format-icons": {
+      "default": "<span color='{{blue}}' weight='normal' size='125%'>󰾅</span>",
+      "performance": "<span color='{{red}}' weight='normal' size='125%'>󰓅</span>",
+      "balanced": "<span color='{{blue}}' weight='normal' size='125%'>󰾅</span>",
+      "power-saver": "<span color='{{green}}' weight='normal' size='125%'>󰌪</span>"
+    }
+  },
+
+  "cpu": {
+    "interval": 2,
+    "format": "<span color='{{purple}}' weight='normal' size='125%'>󰍛</span>  {usage}%",
+    "tooltip-format": "CPU {usage}% · {avg_frequency} GHz\nLoad: {load}\nClick to open btm",
+    "on-click": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e btm'"
+  },
+
+  "memory": {
+    "interval": 3,
+    "format": "<span color='{{teal}}' weight='normal' size='125%'>󰘚</span>  {percentage}%",
+    "tooltip-format": "RAM: {used:0.1f}G / {total:0.1f}G ({percentage}%)\nSwap: {swapUsed:0.1f}G / {swapTotal:0.1f}G\nClick to open btm",
+    "on-click": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e btm'"
+  },
+
+  "disk": {
+    "interval": 25,
+    "path": "/",
+    "format": "<span color='{{blue}}' weight='normal' size='125%'>󰆼</span>  {free}",
+    "tooltip-format": "{path}: {used} / {total} ({percentage_used}%)\nClick to open btm",
+    "on-click": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e btm'"
+  },
+
+  "battery": {
+    "bat": "BAT0",
+    "adapter": "AC",
+    "interval": 2,
+    "states": {
+      "warning": 25,
+      "critical": 15
+    },
+    "format": "<span color='{{green}}' weight='normal' size='125%'>{icon}</span>  {capacity}%",
+    "format-charging": "<span color='{{green}}' weight='normal' size='125%'>󰂄</span>  {capacity}%",
+    "format-plugged": "<span color='{{green}}' weight='normal' size='125%'>󰚥</span>  {capacity}%",
+    "format-warning": "<span color='{{yellow}}' weight='normal' size='125%'>{icon}</span>  {capacity}%",
+    "format-critical": "<span color='{{red}}' weight='normal' size='125%'>{icon}</span>  {capacity}%",
+    "format-full": "<span color='{{green}}' weight='normal' size='125%'>󰁹</span>  {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "tooltip-format": "{timeTo} · {power:.1f}W"
+  },
+
+  "pulseaudio": {
+    "format": "<span color='{{accent2}}' weight='normal' size='125%'>{icon}</span>  {volume}%",
+    "format-muted": "<span color='{{muted}}'><span weight='normal' size='125%'>󰖁</span>  {volume}%</span>",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "scroll-step": 2,
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e wiremix'",
+    "tooltip-format": "{desc} ({volume}%)"
+  },
+
+  "backlight": {
+    "device": "intel_backlight",
+    "format": "<span color='{{yellow}}' weight='normal' size='125%'>{icon}</span>  {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
+    "tooltip-format": "Brightness: {percent}%",
+    "on-scroll-up": "brightnessctl -e4 -n2 set 5%+",
+    "on-scroll-down": "brightnessctl -e4 -n2 set 5%-"
+  },
+
+  "temperature": {
+    "thermal-zone": 8,
+    "interval": 2,
+    "critical-threshold": 85,
+    "format": "<span color='{{orange}}' weight='normal' size='125%'>󰔏</span>  {temperatureC}°C",
+    "format-critical": "<span color='{{red}}' weight='normal' size='125%'>󰔏</span>  {temperatureC}°C",
+    "on-click": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e btm'"
+  },
+
+  "network": {
+    "interval": 2,
+    "format-wifi": "<span color='{{cyan}}' weight='normal' size='125%'>{icon}</span>  {essid}",
+    "format-ethernet": "<span color='{{cyan}}' weight='normal' size='125%'>󰈀</span>",
+    "format-disconnected": "<span color='{{muted}}' weight='normal' size='125%'>󰖪</span>",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "max-length": 18,
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr}",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%) · {ipaddr}/{cidr}",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e impala'"
+  },
+
+  "bluetooth": {
+    "format": "<span color='{{blue}}' weight='normal' size='125%'>󰂯</span>",
+    "format-connected": "<span color='{{blue}}' weight='normal' size='125%'>󰂯</span>  {device_alias}",
+    "format-off": "<span color='{{muted}}' weight='normal' size='125%'>󰂲</span>",
+    "format-disabled": "<span color='{{muted}}' weight='normal' size='125%'>󰂲</span>",
+    "max-length": 18,
+    "tooltip-format": "{controller_alias} · {status}",
+    "tooltip-format-connected": "{controller_alias}\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
+    "on-click": "bash -c 'PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\" exec kitty -e bluetui'",
+    "on-click-right": "bash -lc 'bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || bluetoothctl power on'"
+  },
+
+  "custom/vpn": {
+    "interval": 2,
+    "return-type": "json",
+    "format": "{icon}",
+    "format-icons": {
+      "connected": "<span color='{{green}}' weight='normal' size='125%'>󰕥</span>",
+      "disconnected": "<span color='{{muted}}' weight='normal' size='125%'>󰦞</span>"
+    },
+    "exec-if": "command -v cato-sdp >/dev/null 2>&1",
+    "exec": "bash -c 'if cato-sdp status 2>/dev/null | grep -q \"^[[:space:]]*state[[:space:]]*=[[:space:]]*STATE_AUTHENTICATED[[:space:]]*$\"; then echo \"{\\\"text\\\":\\\"VPN\\\",\\\"alt\\\":\\\"connected\\\",\\\"tooltip\\\":\\\"Cato VPN · Connected\\\",\\\"class\\\":\\\"connected\\\"}\"; else echo \"{\\\"text\\\":\\\"VPN\\\",\\\"alt\\\":\\\"disconnected\\\",\\\"tooltip\\\":\\\"Cato VPN · Disconnected\\\",\\\"class\\\":\\\"disconnected\\\"}\"; fi'",
+    "on-click": "bash -c 'if cato-sdp status 2>/dev/null | grep -q \"^[[:space:]]*state[[:space:]]*=[[:space:]]*STATE_AUTHENTICATED[[:space:]]*$\"; then exec cato-sdp stop; else exec cato-sdp start; fi'"
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰅶",
+      "deactivated": "󰾪"
+    },
+    "tooltip-format-activated": "Caffeine · ON\nScreen stays awake (auto-dim, lock, and suspend paused)\nClick to restore idle timers",
+    "tooltip-format-deactivated": "Caffeine · OFF\nAuto-dim (2.5m), lock (3m), and suspend (10m) active\nClick to keep screen awake"
+  },
+
+  "custom/notification": {
+    "tooltip": false,
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󰂚<span foreground='{{red}}' size='70%' rise='2500'>•</span>",
+      "none": "󰂚",
+      "dnd-notification": "󰂛<span foreground='{{red}}' size='70%' rise='2500'>•</span>",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󰂚<span foreground='{{red}}' size='70%' rise='2500'>•</span>",
+      "inhibited-none": "󰂚",
+      "dnd-inhibited-notification": "󰂛<span foreground='{{red}}' size='70%' rise='2500'>•</span>",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "exec swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  },
+
+  "custom/power": {
+    "format": "󰐥",
+    "tooltip-format": "Power menu (Alt+F12)",
+    "on-click": "$HOME/.config/wlogout/launch.sh"
+  }
+}

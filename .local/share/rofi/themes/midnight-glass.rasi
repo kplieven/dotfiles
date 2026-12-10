@@ -1,16 +1,8 @@
-/* Midnight Frosted-Glass theme for Rofi (matched to Hyprland / Waybar) */
+/* Midnight Frosted-Glass theme for Rofi (themed via `config theme`) */
+
+@import "~/.config/theme/current/rofi.rasi"
 
 * {
-    bg0:    #24273a80;
-    bg1:    #363a4f59;
-    bg2:    #363a4f59;
-    accent: #89b4fa;
-    border: #89b4fa99;
-    fg0:    #cdd6f4;
-    fg1:    #11111b;
-    fg2:    #9399b2;
-    fg3:    #7f849c;
-
     font: "Inter 10";
     background-color: transparent;
     text-color: @fg0;
@@ -37,7 +29,7 @@ mainbox {
 inputbar {
     background-color: @bg1;
     border:           1px solid;
-    border-color:     #cdd6f433;
+    border-color:     @border-subtle;
     border-radius:    10px;
     padding:          9px 14px;
     spacing:          10px;

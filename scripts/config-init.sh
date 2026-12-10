@@ -23,6 +23,7 @@ REPO_URL="${DOTFILES_REPO_URL:-https://github.com/kplieven/dotfiles.git}"
 BACKUP_DIR="$HOME/.dotfiles-backup"
 SCRIPT_PATH="$HOME/scripts/config-init.sh"
 DEPS_SCRIPT_PATH="$HOME/scripts/dependencies.sh"
+THEME_SCRIPT_PATH="$HOME/scripts/theme.sh"
 
 # When invoked as `config packages`, git exports these into our environment,
 # where they would hijack the git calls below.
@@ -541,10 +542,11 @@ if ! repo_exists; then
     FRESH_CLONE=true
 fi
 
-# (Re)register the aliases on every run so `config packages` and
-# `config dependencies` self-heal.
+# (Re)register the aliases on every run so `config packages`,
+# `config dependencies`, and `config theme` self-heal.
 config config alias.packages "!bash $SCRIPT_PATH"
 config config alias.dependencies "!bash $DEPS_SCRIPT_PATH"
+config config alias.theme "!bash $THEME_SCRIPT_PATH"
 
 probe_dependencies
 
@@ -645,6 +647,11 @@ fi
 
 if [[ ${SELECTED[desktop-wayland]} -eq 1 ]] && command -v systemctl &>/dev/null; then
     systemctl --user daemon-reload 2>/dev/null || true
+fi
+
+if [[ -f "$THEME_SCRIPT_PATH" ]] && command -v python3 &>/dev/null; then
+    info "Applying dotfiles theme..."
+    bash "$THEME_SCRIPT_PATH" apply --no-reload
 fi
 
 show_list

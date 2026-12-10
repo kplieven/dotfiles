@@ -1,19 +1,8 @@
-/* SwayNC — Midnight Frosted-Glass (Catppuccin Mocha-inspired) */
+/* SwayNC — Midnight Frosted-Glass (themed via `config theme`) */
+
+@import "../theme/current/swaync.css";
 
 :root {
-  --cc-bg: rgba(17, 17, 27, 0.78);
-  --noti-border-color: rgba(205, 214, 244, 0.10);
-  --noti-bg: 24, 24, 37;
-  --noti-bg-alpha: 0.84;
-  --noti-bg-darker: rgba(17, 17, 27, 0.90);
-  --noti-bg-hover: rgba(49, 50, 68, 0.85);
-  --noti-bg-focus: transparent;
-  --noti-close-bg: rgba(69, 71, 90, 0.85);
-  --noti-close-bg-hover: rgba(243, 139, 168, 0.85);
-  --text-color: #cdd6f4;
-  --text-color-disabled: #6c7086;
-  --bg-selected: #89b4fa;
-  --border: 1px solid rgba(205, 214, 244, 0.10);
   --border-radius: 12px;
   --font-size-body: 13px;
   --font-size-summary: 14px;
@@ -27,50 +16,50 @@
 
 .control-center {
   background: var(--cc-bg);
-  border: 1px solid rgba(137, 180, 250, 0.22);
+  border: 1px solid var(--theme-accent-border);
   border-radius: 12px;
   padding: 10px;
 }
 
 .widget-title {
-  color: #cdd6f4;
+  color: var(--theme-fg);
   font-size: 14px;
   font-weight: 700;
   margin: 4px 6px 8px 6px;
 }
 
 .widget-title > button {
-  background: rgba(49, 50, 68, 0.70);
-  border: 1px solid rgba(205, 214, 244, 0.10);
+  background: var(--theme-surface-btn);
+  border: 1px solid var(--theme-border);
   border-radius: 8px;
-  color: #cdd6f4;
+  color: var(--theme-fg);
   font-size: 12px;
   padding: 4px 10px;
 }
 
 .widget-title > button:hover {
-  background: rgba(137, 180, 250, 0.22);
-  border-color: rgba(137, 180, 250, 0.45);
+  background: var(--theme-accent-hover-bg);
+  border-color: var(--theme-accent-hover-border);
 }
 
 .widget-dnd {
-  color: #a6adc8;
+  color: var(--theme-fg-dim);
   font-size: 13px;
   margin: 4px 6px 8px 6px;
 }
 
 .widget-dnd > switch {
-  background: rgba(49, 50, 68, 0.85);
-  border: 1px solid rgba(205, 214, 244, 0.10);
+  background: var(--theme-surface-switch);
+  border: 1px solid var(--theme-border);
   border-radius: 12px;
 }
 
 .widget-dnd > switch:checked {
-  background: #89b4fa;
+  background: var(--theme-accent);
 }
 
 .widget-dnd > switch slider {
-  background: #cdd6f4;
+  background: var(--theme-fg);
   border-radius: 10px;
 }
 
@@ -88,30 +77,56 @@
 }
 
 .control-center .control-center-list .notification {
+  background: var(--theme-surface-noti);
   box-shadow: none;
 }
 
+.control-center .control-center-list .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-action:hover {
+  background-color: var(--theme-surface-noti-hover);
+}
+
 .notification-group.collapsed .notification-row .notification {
-  background-color: rgba(var(--noti-bg), var(--noti-bg-alpha));
+  background-color: var(--theme-surface-noti);
+}
+
+.notification-group.collapsed:hover .notification-row:not(:only-child) .notification {
+  background-color: var(--theme-surface-noti-hover);
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 12px 14px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  margin: 0 12px 0 0;
+}
+
+.notification-row .notification-background .notification .notification-alt-actions {
+  padding: 0 10px 10px 10px;
+}
+
+.floating-notifications .notification-row .notification-background .notification {
+  border: 1px solid var(--theme-accent-border-soft);
 }
 
 .notification-row .notification-background .notification.critical {
-  border: 1px solid rgba(243, 139, 168, 0.75);
+  border: 1px solid var(--theme-critical-border);
 }
 
 .summary {
-  color: #cdd6f4;
+  color: var(--theme-fg);
   font-weight: 700;
 }
 
 .time {
-  color: #7f849c;
+  color: var(--theme-muted);
   font-size: 11px;
 }
 
 .body,
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  color: #bac2de;
+  color: var(--theme-fg-sub);
   font-weight: 700;
 }
 
@@ -124,7 +139,7 @@
 
 .widget-mpris .widget-mpris-player {
   margin: 0;
-  border: 1px solid rgba(205, 214, 244, 0.09);
+  border: 1px solid var(--theme-border);
   border-radius: 10px;
   box-shadow: none;
 }

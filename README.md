@@ -50,6 +50,20 @@ Removing a package deletes its files from `$HOME` but keeps them in the repo, wh
 
 `config pull` and `config push` need no special handling: pulls update unselected files inside the repo without writing them to `$HOME`, and commits only ever see the packages you have checked out.
 
+## Themes
+
+Color palettes live in `scripts/themes/*.json` (default: `tokyonight-moon`, with dark and light presets including `tokyonight-day` and `catppuccin-latte`). Switch themes across Hyprland, Hyprlock, Waybar, SwayNC, wlogout, Rofi, Kitty, Neovim, and your system light/dark appearance (`gsettings` / `xdg-desktop-portal` `color-scheme`, GTK theme, and icons) at once:
+
+```zsh
+config theme                      # interactive picker
+config theme list                 # list palettes and active theme
+config theme tokyonight-moon      # apply dark theme and live-reload running apps
+config theme tokyonight-day       # apply light theme and switch PC to light mode
+config theme apply                # re-render recorded theme (run automatically by config packages)
+```
+
+Generated color files are written untracked to `~/.config/theme/current/` (and `~/.config/waybar/config.jsonc` is rendered from `~/.config/waybar/config.jsonc.tmpl`), so switching themes never dirties `config status`. Each palette declares `"mode": "dark" | "light"` to drive system appearance and frosted-glass contrast. To add a new theme, drop another JSON file into `scripts/themes/`.
+
 ## Mermaid in Neovim
 
 `config dependencies --nvim` activates fnm's default Node version (installing
