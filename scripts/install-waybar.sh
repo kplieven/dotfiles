@@ -7,9 +7,10 @@ PREFIX="$HOME/.local/opt/waybar-0.16.0-gtk-layer-shell-0.10.1"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/waybar"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null && pwd)"
 JOBS=2
+IF_NEEDED=false
 
 usage() {
-    echo "Usage: bash scripts/install-waybar.sh [--jobs N]"
+    echo "Usage: bash scripts/install-waybar.sh [--jobs N] [--if-needed]"
 }
 
 while (( $# )); do
@@ -23,9 +24,30 @@ while (( $# )); do
             shift 2
             ;;
         --help|-h) usage; exit 0 ;;
+        --if-needed) IF_NEEDED=true; shift ;;
         *) usage >&2; exit 2 ;;
     esac
 done
+
+install_launcher() {
+    mkdir -p "$HOME/.local/bin"
+    local launcher="$HOME/.local/bin/waybar"
+    if [[ -e "$launcher" || -L "$launcher" ]]; then
+        if [[ "$(readlink -f -- "$launcher")" != "$SCRIPT_DIR/waybar.sh" ]]; then
+            echo "Not replacing existing launcher: $launcher" >&2
+            return 1
+        fi
+    else
+        ln -s "$SCRIPT_DIR/waybar.sh" "$launcher"
+    fi
+}
+
+if $IF_NEEDED && [[ -x "$PREFIX/bin/waybar" && -r "$PREFIX/lib/libgtk-layer-shell.so.0" ]]; then
+    install_launcher
+    bash "$SCRIPT_DIR/waybar.sh" --version
+    echo "Fixed Waybar is already installed; skipping build."
+    exit 0
+fi
 
 ensure_dependencies() {
     local tool missing=0
@@ -97,15 +119,6 @@ meson compile -C "$waybar_source/build" -j "$JOBS"
 meson test -C "$waybar_source/build" --no-rebuild --print-errorlogs --num-processes "$JOBS"
 meson install -C "$waybar_source/build" --no-rebuild
 
-mkdir -p "$HOME/.local/bin"
-launcher="$HOME/.local/bin/waybar"
-if [[ -e "$launcher" || -L "$launcher" ]]; then
-    if [[ "$(readlink -f -- "$launcher")" != "$SCRIPT_DIR/waybar.sh" ]]; then
-        echo "Not replacing existing launcher: $launcher" >&2
-        exit 1
-    fi
-else
-    ln -s "$SCRIPT_DIR/waybar.sh" "$launcher"
-fi
+install_launcher
 bash "$SCRIPT_DIR/waybar.sh" --version
 echo "Installed privately in $PREFIX; system packages were not replaced."

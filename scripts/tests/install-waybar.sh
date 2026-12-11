@@ -66,6 +66,21 @@ EOF
 echo "PASS: installation-with-cdpath"
 
 rm "$home/.local/bin/waybar"
+cat > "$tmp_dir/no-build.sh" <<'EOF'
+pkg-config() { echo "Unexpected dependency check" >&2; return 1; }
+meson() { echo "Unexpected rebuild" >&2; return 1; }
+sudo() { echo "Unexpected dependency installation" >&2; return 1; }
+curl() { echo "Unexpected source download" >&2; return 1; }
+EOF
+HOME="$home" XDG_CACHE_HOME="$cache" BASH_ENV="$tmp_dir/no-build.sh" \
+    bash "$script_dir/install-waybar.sh" --if-needed --jobs 2 >"$tmp_dir/install-output"
+[[ "$(readlink -f "$home/.local/bin/waybar")" == "$script_dir/waybar.sh" ]] || {
+    echo "FAIL: skipped build did not restore the launcher" >&2
+    exit 1
+}
+echo "PASS: installed-build-skipped-and-launcher-restored"
+
+rm "$home/.local/bin/waybar"
 printf 'user launcher\n' > "$home/.local/bin/waybar"
 if HOME="$home" XDG_CACHE_HOME="$cache" BASH_ENV="$tmp_dir/mocks.sh" \
     bash "$script_dir/install-waybar.sh" >"$tmp_dir/install-output" 2>&1; then

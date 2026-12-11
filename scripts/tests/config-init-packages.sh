@@ -36,6 +36,11 @@ mkdir -p \
 echo "# Dotfiles" > "$seed/README.md"
 cp "$script_dir/config-init.sh" "$seed/scripts/config-init.sh"
 cp "$script_dir/dependencies.sh" "$seed/scripts/dependencies.sh"
+cat > "$seed/scripts/install-waybar.sh" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$HOME/waybar-install.log"
+exit "${TEST_WAYBAR_STATUS:-0}"
+EOF
 echo "gtk3" > "$seed/.config/gtk-3.0/settings.ini"
 echo "gtk4" > "$seed/.config/gtk-4.0/settings.ini"
 echo "rofi" > "$seed/.config/rofi/config.rasi"
@@ -81,6 +86,9 @@ for f in \
     [[ -f "$home/$f" ]] || { echo "FAIL: missing $f after --desktop-wayland" >&2; exit 1; }
 done
 [[ ! -e "$home/.config/i3/config" ]] || { echo "FAIL: i3 checked out with --desktop-wayland" >&2; exit 1; }
+[[ "$(cat "$home/waybar-install.log")" == "--if-needed --jobs 2" ]] || {
+    echo "FAIL: fresh Wayland checkout did not invoke the bounded Waybar installer" >&2; exit 1;
+}
 echo "PASS: desktop-wayland-checkout"
 
 # Case 2: Adding terminal + nvim checks out default terminal files and nvim.desktop
@@ -117,3 +125,29 @@ if HOME="$home" bash "$script_dir/config-init.sh" --yes remove desktop-wayland >
 fi
 [[ -f "$home/.config/rofi/config.rasi" ]] || { echo "FAIL: dirty shared file was deleted" >&2; exit 1; }
 echo "PASS: dirty-shared-desktop-guarded"
+
+# Case 5: Non-Wayland setups skip Waybar; adding Wayland installs it afterwards.
+other_home="$tmp_dir/other-home"
+mkdir -p "$other_home"
+HOME="$other_home" DOTFILES_REPO_URL="$origin" bash "$script_dir/config-init.sh" --nvim >/dev/null
+[[ ! -e "$other_home/waybar-install.log" ]] || {
+    echo "FAIL: non-Wayland checkout installed Waybar" >&2; exit 1;
+}
+HOME="$other_home" bash "$script_dir/config-init.sh" add desktop-wayland >/dev/null
+[[ "$(cat "$other_home/waybar-install.log")" == "--if-needed --jobs 2" ]] || {
+    echo "FAIL: adding Wayland did not invoke the Waybar installer" >&2; exit 1;
+}
+echo "PASS: waybar-only-for-selected-wayland"
+
+# Case 6: Installation failures must not be reported as a successful setup.
+failed_home="$tmp_dir/failed-home"
+mkdir -p "$failed_home"
+if HOME="$failed_home" DOTFILES_REPO_URL="$origin" TEST_WAYBAR_STATUS=1 \
+    bash "$script_dir/config-init.sh" --desktop-wayland >"$tmp_dir/failed-output" 2>&1; then
+    echo "FAIL: Wayland setup ignored a Waybar installation failure" >&2
+    exit 1
+fi
+[[ -f "$failed_home/waybar-install.log" ]] || {
+    echo "FAIL: setup failed before invoking the Waybar installer" >&2; exit 1;
+}
+echo "PASS: waybar-install-failure-propagated"

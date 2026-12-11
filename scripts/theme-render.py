@@ -180,7 +180,7 @@ def render_hypr_batch(mode: str, c: dict[str, str]) -> str:
 
 def render_gtk3_css(theme_id: str, display_name: str, mode: str, c: dict[str, str]) -> str:
     if mode == "light":
-        bar_a, tip_a, wl_bg_a, wl_card_a = "0.55", "0.65", "0.54", "0.76"
+        bar_a, tip_a, wl_bg_a, wl_card_a = "0.55", "0.88", "0.54", "0.76"
     else:
         bar_a, tip_a, wl_bg_a, wl_card_a = "0.50", "0.60", "0.54", "0.78"
 

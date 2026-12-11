@@ -23,12 +23,23 @@ tooltip {
   background-color: @theme_tooltip_bg;
   border: 1px solid alpha(@theme_accent, 0.55);
   border-radius: 8px;
+  color: @theme_fg;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+tooltip * {
+  color: @theme_fg;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
 }
 
 tooltip label {
   color: @theme_fg;
   font-weight: 700;
   padding: 5px 9px;
+  text-shadow: none;
 }
 
 /* Workspaces */
@@ -113,10 +124,6 @@ tooltip label {
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-#custom-scratchpad:hover {
-  background-color: alpha(@theme_teal, 0.08);
-}
-
 #custom-scratchpad.active {
   color: @theme_teal;
   background-color: alpha(@theme_teal, 0.11);
@@ -129,10 +136,6 @@ tooltip label {
   color: @theme_fg;
   border-bottom: 2px solid @theme_green;
   transition: background-color 0.15s ease;
-}
-
-#mpris:hover {
-  background-color: alpha(@theme_green, 0.08);
 }
 
 #mpris.paused {
@@ -218,22 +221,6 @@ tooltip label {
   background-repeat: no-repeat;
 }
 
-#power-profiles-daemon:hover,
-#cpu:hover,
-#memory:hover,
-#disk:hover,
-#temperature:hover,
-#battery:hover,
-#pulseaudio:hover,
-#backlight:hover,
-#network:hover,
-#bluetooth:hover,
-#custom-vpn:hover,
-#idle_inhibitor:hover,
-#custom-notification:hover {
-  background-color: alpha(@theme_fg, 0.07);
-}
-
 #battery.warning {
   color: @theme_yellow;
 }
@@ -299,7 +286,30 @@ tooltip label {
   background-repeat: no-repeat;
 }
 
-#custom-power:hover {
-  color: @theme_red;
-  background-color: alpha(@theme_red, 0.10);
+/* Custom modules put hover state on the box surrounding the named label. */
+#workspaces button.active:hover,
+#mpris:hover,
+#power-profiles-daemon:hover,
+#cpu:hover,
+#memory:hover,
+#disk:hover,
+#temperature:hover,
+#battery:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#network:hover,
+#bluetooth:hover,
+#idle_inhibitor:hover,
+#idle_inhibitor.activated:hover,
+#custom-scratchpad:hover,
+#custom-scratchpad.active:hover,
+#custom-vpn:hover,
+#custom-notification:hover,
+#custom-power:hover,
+box:hover > #custom-scratchpad,
+box:hover > #custom-scratchpad.active,
+box:hover > #custom-vpn,
+box:hover > #custom-notification,
+box:hover > #custom-power {
+  background-color: alpha(@theme_fg, 0.07);
 }

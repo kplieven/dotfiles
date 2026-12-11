@@ -32,3 +32,9 @@ for config in $config_files; do
 done
 
 # zprof
+
+# Android build toolchain (added for local Budkin builds)
+export JAVA_HOME="$HOME/jdk"
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_SDK_ROOT="$HOME/Android/Sdk"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"

@@ -16,8 +16,6 @@ window {
     location:       north;
     y-offset:       calc(50% - 190px);
     width:          500px;
-    border:         1px solid;
-    border-color:   @border;
     border-radius:  14px;
     background-color: @bg0;
 }

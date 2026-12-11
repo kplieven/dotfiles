@@ -24,6 +24,7 @@ BACKUP_DIR="$HOME/.dotfiles-backup"
 SCRIPT_PATH="$HOME/scripts/config-init.sh"
 DEPS_SCRIPT_PATH="$HOME/scripts/dependencies.sh"
 THEME_SCRIPT_PATH="$HOME/scripts/theme.sh"
+WAYBAR_INSTALLER_PATH="$HOME/scripts/install-waybar.sh"
 
 # When invoked as `config packages`, git exports these into our environment,
 # where they would hijack the git calls below.
@@ -645,8 +646,16 @@ if [[ ${SELECTED[nvim]} -eq 1 ]] && command -v update-desktop-database &>/dev/nu
     update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 fi
 
-if [[ ${SELECTED[desktop-wayland]} -eq 1 ]] && command -v systemctl &>/dev/null; then
-    systemctl --user daemon-reload 2>/dev/null || true
+if [[ ${SELECTED[desktop-wayland]} -eq 1 ]]; then
+    if [[ -f "$WAYBAR_INSTALLER_PATH" ]]; then
+        info "Ensuring fixed Waybar and GTK layer-shell are installed..."
+        bash "$WAYBAR_INSTALLER_PATH" --if-needed --jobs 2
+    else
+        warn "Waybar installer not found — skipping"
+    fi
+    if command -v systemctl &>/dev/null; then
+        systemctl --user daemon-reload 2>/dev/null || true
+    fi
 fi
 
 if [[ -f "$THEME_SCRIPT_PATH" ]] && command -v python3 &>/dev/null; then

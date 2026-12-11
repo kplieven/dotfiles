@@ -19,6 +19,7 @@ Shell completeness also requires zsh as the account's configured login shell, ev
 2. Checks out **only the selected packages** into your home directory, via git sparse-checkout.
 3. Moves any conflicting files into `~/.dotfiles-backup/` and retries the checkout.
 4. Disables untracked-file noise in the dotfiles repo.
+5. For `desktop-wayland`, installs the fixed Waybar 0.16.0 and GTK layer-shell 0.10.1 privately under `~/.local`, building with at most two jobs. Missing build dependencies are installed through apt; reruns skip the build when the private installation is already present.
 
 The menu comes pre-selected: on a first run from the dependencies detected on the machine (`nvim` installed, so the Neovim package is ticked), and afterwards from whatever is already checked out.
 

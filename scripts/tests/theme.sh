@@ -134,6 +134,9 @@ grep -q "fg1:           #f5f6fa;" "$home/.config/theme/current/rofi.rasi" || {
 grep -q "theme_bar_bg rgba(225, 226, 231, 0.55);" "$home/.config/theme/current/colors.css" || {
     echo "FAIL: colors.css missing light-mode glass alpha" >&2; exit 1;
 }
+grep -q "theme_tooltip_bg rgba(225, 226, 231, 0.88);" "$home/.config/theme/current/colors.css" || {
+    echo "FAIL: colors.css missing light-mode tooltip opacity" >&2; exit 1;
+}
 grep -q -- "--noti-bg-alpha: 0.55;" "$home/.config/theme/current/swaync.css" || {
     echo "FAIL: swaync.css missing light-mode glass alpha" >&2; exit 1;
 }
