@@ -129,6 +129,13 @@ def validate_palette(theme_id: str, data: dict) -> tuple[str, dict[str, str], di
     return mode, resolved_colors, kitty
 
 
+def groupbar_active_background(c: dict[str, str]) -> str:
+    base = hex_to_rgb(c["bg_group"])
+    accent = hex_to_rgb(c["accent"])
+    tint = "".join(f"{(3 * b + a) // 4:02x}" for b, a in zip(base, accent))
+    return f"rgba({tint}99)"
+
+
 def render_hypr(theme_id: str, display_name: str, mode: str, c: dict[str, str]) -> str:
     lock_inner_hex = strip_hex(c["bg"]) + "c7" if mode == "light" else strip_hex(c["bg_dark"]) + "c7"
     blur_brightness = "1.35" if mode == "light" else "0.85"
@@ -140,6 +147,8 @@ def render_hypr(theme_id: str, display_name: str, mode: str, c: dict[str, str]) 
         f"$theme_inactive_border = rgba({strip_hex(c['border_inactive'])}88)\n"
         f"$theme_bg_dark = rgb({strip_hex(c['bg_dark'])})\n"
         f"$theme_bg_group = rgb({strip_hex(c['bg_group'])})\n"
+        f"$theme_groupbar_active = {groupbar_active_background(c)}\n"
+        f"$theme_groupbar_inactive = rgba({strip_hex(c['bg_dark'])}80)\n"
         f"$theme_fg = rgb({strip_hex(c['fg'])})\n"
         f"$theme_fg_dim = rgb({strip_hex(c['fg_dim'])})\n"
         f"$theme_blur_brightness = {blur_brightness}\n"
@@ -161,10 +170,10 @@ def render_hypr_batch(mode: str, c: dict[str, str]) -> str:
         f"keyword decoration:blur:brightness {blur_brightness}",
         f"keyword group:col.border_active rgb({strip_hex(c['accent'])})",
         f"keyword group:col.border_inactive rgba({strip_hex(c['border_inactive'])}88)",
-        f"keyword group:groupbar:col.active rgb({strip_hex(c['accent'])})",
-        f"keyword group:groupbar:col.inactive rgb({strip_hex(c['bg_group'])})",
-        f"keyword group:groupbar:text_color rgb({strip_hex(c['on_accent'])})",
-        f"keyword group:groupbar:text_color_inactive rgb({strip_hex(c['fg_dim'])})",
+        f"keyword group:groupbar:col.active {groupbar_active_background(c)}",
+        f"keyword group:groupbar:col.inactive rgba({strip_hex(c['bg_dark'])}80)",
+        f"keyword group:groupbar:text_color rgb({strip_hex(c['fg'])})",
+        f"keyword group:groupbar:text_color_inactive rgb({strip_hex(c['fg'])})",
     ]
     return " ; ".join(cmds) + "\n"
 

@@ -271,7 +271,8 @@ signal_pids() {
 }
 
 restart_waybar() {
-    local pids
+    local pids launcher="$SCRIPT_DIR/waybar.sh"
+    [[ -x "$launcher" ]] || launcher=/usr/bin/waybar
     pids="$(pidof waybar 2>/dev/null || true)"
     [[ -n "$pids" ]] || return 1
 
@@ -311,9 +312,9 @@ restart_waybar() {
     done
 
     if command -v hyprctl &>/dev/null && ensure_hypr_env; then
-        hyprctl dispatch exec waybar >/dev/null 2>&1
+        hyprctl dispatch exec "systemd-cat --identifier=waybar \"$launcher\"" >/dev/null 2>&1
     else
-        setsid waybar >/dev/null 2>&1 </dev/null &
+        setsid "$launcher" >/dev/null 2>&1 </dev/null &
     fi
 }
 

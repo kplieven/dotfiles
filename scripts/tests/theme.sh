@@ -78,6 +78,15 @@ cfg theme --no-reload catppuccin-mocha >/dev/null
 grep -q "^catppuccin-mocha$" "$home/.config/theme/current/nvim" || { echo "FAIL: nvim theme not updated" >&2; exit 1; }
 grep -q "rgb(89b4fa)" "$home/.config/theme/current/hypr.conf" || { echo "FAIL: hypr.conf not updated" >&2; exit 1; }
 grep -q "rgb(89b4fa)" "$home/.config/theme/current/hypr-batch.txt" || { echo "FAIL: hypr-batch.txt not updated" >&2; exit 1; }
+grep -q 'group:groupbar:col.active rgba(38436199) ; keyword group:groupbar:col.inactive rgba(11111b80)' "$home/.config/theme/current/hypr-batch.txt" || {
+    echo "FAIL: dark theme groupbar backgrounds missing" >&2; exit 1;
+}
+grep -q '^\$theme_groupbar_active = rgba(38436199)$' "$home/.config/theme/current/hypr.conf" || {
+    echo "FAIL: dark theme groupbar background variable missing" >&2; exit 1;
+}
+grep -q "group:groupbar:text_color rgb(cdd6f4) ; keyword group:groupbar:text_color_inactive rgb(cdd6f4)" "$home/.config/theme/current/hypr-batch.txt" || {
+    echo "FAIL: dark theme groupbar titles do not match their backgrounds" >&2; exit 1;
+}
 grep -q "decoration:blur:brightness 0.85" "$home/.config/theme/current/hypr-batch.txt" || {
     echo "FAIL: dark mode blur brightness missing" >&2; exit 1;
 }
@@ -130,6 +139,15 @@ grep -q -- "--noti-bg-alpha: 0.55;" "$home/.config/theme/current/swaync.css" || 
 }
 grep -q "decoration:blur:brightness 1.35" "$home/.config/theme/current/hypr-batch.txt" || {
     echo "FAIL: light mode blur brightness missing" >&2; exit 1;
+}
+grep -q 'group:groupbar:col.active rgba(a0b3d399) ; keyword group:groupbar:col.inactive rgba(d0d5e380)' "$home/.config/theme/current/hypr-batch.txt" || {
+    echo "FAIL: light theme groupbar backgrounds missing" >&2; exit 1;
+}
+grep -q '^\$theme_groupbar_inactive = rgba(d0d5e380)$' "$home/.config/theme/current/hypr.conf" || {
+    echo "FAIL: light theme groupbar background variable missing" >&2; exit 1;
+}
+grep -q "group:groupbar:text_color rgb(162447) ; keyword group:groupbar:text_color_inactive rgb(162447)" "$home/.config/theme/current/hypr-batch.txt" || {
+    echo "FAIL: light theme groupbar titles do not match their backgrounds" >&2; exit 1;
 }
 grep -q "^tokyonight-day$" "$home/.config/theme/current/nvim" || {
     echo "FAIL: nvim theme not set to tokyonight-day" >&2; exit 1;
